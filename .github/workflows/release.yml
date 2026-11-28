@@ -24,14 +24,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
-      - name: Assemble the site (the files the branch-based Pages deploy served)
-        run: |
-          set -euo pipefail
-          test -f .well-known/assetlinks.json
-          python3 -m json.tool .well-known/assetlinks.json >/dev/null
-          mkdir site
-          cp -r .well-known site/
-          touch site/.nojekyll
+      - name: Assemble the site (index redirect, .well-known and .nojekyll)
+        run: bash tool/assemble.sh site
+      - name: Browser redirect and association tests on the assembled site
+        run: node test/redirect.test.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
